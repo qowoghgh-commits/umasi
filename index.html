@@ -55,6 +55,14 @@
     </div>
   </header>
 
+  <!-- 선생님 모드에서만 보이는 탭 -->
+  <nav id="teacherTabs" class="t-tabs" aria-label="선생님 메뉴" hidden>
+    <div class="wrap t-tabs-inner" role="tablist">
+      <button class="t-tab is-active" role="tab" aria-selected="true" data-action="tab" data-tab="main">💌 마음 나누기</button>
+      <button class="t-tab" role="tab" aria-selected="false" data-action="tab" data-tab="slides">🎞️ 글모음 슬라이드 쇼</button>
+    </div>
+  </nav>
+
   <div id="teacherBanner" class="teacher-banner" hidden>
     <div class="wrap teacher-banner-inner">
       <span class="tag tag-indigo">선생님 모드</span>
@@ -187,6 +195,11 @@
     </section>
   </main>
 
+  <!-- 선생님 탭: 글모음 슬라이드 쇼 (한글 파일은 이 기기 브라우저 안에서만 읽어요) -->
+  <section id="slidesView" class="slides-view" hidden>
+    <iframe id="slidesFrame" title="글모음 슬라이드 쇼" allow="fullscreen"></iframe>
+  </section>
+
   <footer class="footer">
     우마시 (우리들의 마음 나누기) · 초등 국어 학급 마음 릴레이 활동
   </footer>
@@ -299,6 +312,12 @@
 
         <div class="t-section">
           <button class="btn btn-indigo btn-block" data-action="enter-teacher-view">👀 이 시간 소감 보기 · 지도하기</button>
+        </div>
+
+        <div class="t-section">
+          <h4 class="title-xs">🎞️ 글모음 슬라이드 쇼</h4>
+          <p class="muted tiny">한글(.hwp) 글모음집을 넣으면 친구들의 글을 한 장씩 보여 줘요. 위쪽 [글모음 슬라이드 쇼] 탭에서도 열 수 있어요.</p>
+          <button class="btn btn-indigo btn-block" data-action="tab" data-tab="slides">슬라이드 쇼 열기</button>
         </div>
 
         <div class="t-section">

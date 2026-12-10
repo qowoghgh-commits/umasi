@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" class="in-site">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우마시 슬라이드 쇼</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  /* 글똥누기와 같은 디자인: 사탕가게 파스텔(분홍·노랑·민트) + 뿌린 점 바탕 → 흰 쟁반 카드 → 크림색 원고지 슬라이드 */
+  :root {
+    --bg: #f4f1fb; --plate: #ffffff; --ink: #3a2f57; --sub: #857aa3;
+    --accent: #ff6b9d; --accent-deep: #e54f84; --accent-ink: #ffffff;
+    --gold: #ffb21e; --gold-deep: #e69400; --mint: #38c6a6; --sky: #7cb8ff; --choco: #b07a52;
+    --line: #e7e1f5; --soft: #f8f5ff; --bad: #e2506a;
+    --shadow: 0 10px 30px -12px rgba(98,72,170,.28), 0 2px 6px -2px rgba(98,72,170,.10);
+    --spr1: #ffc2d8; --spr2: #bfe8ff; --spr3: #c9f3e1; --spr4: #ffe3a3;
+    --display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #1b1630; --plate: #241d3d; --ink: #f4effd; --sub: #aea3cf;
+    --accent: #ff7fab; --accent-deep: #e45f90; --accent-ink: #2b0f1f;
+    --gold: #ffc54d; --gold-deep: #d99a12; --mint: #4fd9b9; --sky: #8fc2ff; --choco: #d9a983;
+    --line: #382e5c; --soft: #2b2449; --bad: #ff7d92;
+    --shadow: 0 12px 30px -14px rgba(0,0,0,.6);
+    --spr1: #5a2a45; --spr2: #23415e; --spr3: #1f4a3f; --spr4: #5a4723; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #1b1630; --plate: #241d3d; --ink: #f4effd; --sub: #aea3cf;
+    --accent: #ff7fab; --accent-deep: #e45f90; --accent-ink: #2b0f1f;
+    --gold: #ffc54d; --gold-deep: #d99a12; --mint: #4fd9b9; --sky: #8fc2ff; --choco: #d9a983;
+    --line: #382e5c; --soft: #2b2449; --bad: #ff7d92;
+    --shadow: 0 12px 30px -14px rgba(0,0,0,.6);
+    --spr1: #5a2a45; --spr2: #23415e; --spr3: #1f4a3f; --spr4: #5a4723; color-scheme: dark }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background-color: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55; letter-spacing: -.01em;
+    background-image: radial-gradient(var(--spr1) 2.2px, transparent 2.6px), radial-gradient(var(--spr2) 2.2px, transparent 2.6px),
+                      radial-gradient(var(--spr3) 2px, transparent 2.4px), radial-gradient(var(--spr4) 2px, transparent 2.4px);
+    background-size: 110px 110px, 130px 130px, 90px 90px, 150px 150px; background-position: 0 0, 40px 60px, 70px 20px, 20px 90px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1.2; text-wrap: balance; }
+
+  /* ---------- 설정 화면 ---------- */
+  #setup { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 60px; }
+  .setup-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--plate) 85%, transparent);
+    border-radius: 26px; padding: 10px 18px 10px 10px; box-shadow: var(--shadow); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-ic { width: 52px; height: 52px; flex: none; }
+  .brand-ic svg { width: 100%; height: 100%; animation: bob 2.6s ease-in-out infinite; }
+  .brand-t { display: flex; flex-direction: column; line-height: 1.05; }
+  .gt-word { font-family: var(--display); background: linear-gradient(90deg, var(--accent) 0%, var(--gold) 50%, var(--choco) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand-t .gt-word { font-size: clamp(24px, 3.4vw, 30px); }
+  .brand-t small { font-size: 13px; color: var(--sub); }
+  .top .class { font-family: var(--display); font-size: 16px; color: var(--sub); background: var(--soft); border-radius: 999px; padding: 6px 14px; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+
+  .card { background: var(--plate); border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; box-shadow: var(--shadow); }
+  .card > h2, .card > .spread h2 { font-size: 23px; }
+  .card > h2::after, .card > .spread h2::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+    margin-left: 8px; vertical-align: middle; box-shadow: 12px 0 0 var(--accent), 24px 0 0 var(--mint); }
+  .spread { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .muted { color: var(--sub); }
+
+  .hero { border-radius: 36px; box-shadow: var(--shadow); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, var(--plate)) 0%, var(--plate) 45%, color-mix(in srgb, var(--gold) 16%, var(--plate)) 100%); }
+  .eyebrow { display: inline-flex; align-self: flex-start; background: var(--plate); border-radius: 999px; padding: 6px 14px; font-family: var(--display); font-size: 15px; color: var(--accent); box-shadow: var(--shadow); }
+  .hero h1 { font-size: clamp(30px, 4.6vw, 44px); }
+  .hero .lead { font-family: var(--display); font-size: clamp(16px, 2vw, 19px); color: var(--sub); }
+
+  .drop { display: flex; align-items: center; gap: 16px; border: 2.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--plate) 75%, transparent);
+    border-radius: 24px; padding: 16px 20px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .drop:hover, .drop.over { background: color-mix(in srgb, var(--accent) 10%, var(--plate)); border-color: var(--accent); }
+  .drop.busy { opacity: .7; cursor: progress; }
+  .drop-ic { width: 54px; height: 54px; flex: none; }
+  .drop-text { min-width: 0; font-size: 16px; }
+  .drop-text > b { font-family: var(--display); font-weight: 400; font-size: 19px; }
+  .drop-sub { color: var(--sub); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+  .drop-sub b { color: var(--ink); font-weight: 700; }
+  .drop-sub .err { color: var(--bad); font-weight: 700; }
+  .warn { font-size: 14px; color: var(--sub); }
+  .warn summary { cursor: pointer; color: var(--gold-deep); font-family: var(--display); }
+  .warn ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+
+  .btn { border: 0; background: var(--soft); color: var(--ink); border-radius: 999px; padding: 8px 20px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: var(--display); font-size: 17px; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+  .btn:hover { filter: brightness(1.04); }
+  .btn.main { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -5px 0 var(--accent-deep), 0 6px 14px -6px var(--accent); }
+  .btn.sm { min-height: 40px; padding: 4px 15px; font-size: 15px; }
+  .btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .sess { position: relative; border: 0; background: var(--soft); border-radius: 22px; padding: 12px 14px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    box-shadow: inset 0 -4px 0 var(--line); transition: background .15s; }
+  .sess input { position: absolute; opacity: 0; pointer-events: none; }
+  .sess .no { font-family: var(--display); font-size: 22px; line-height: 1.15; }
+  .sess .no-sub { font-family: var(--display); font-size: 14px; color: var(--sub); }
+  .sess .meta { color: var(--sub); font-size: 13px; line-height: 1.45; margin-top: 4px; }
+  .sess.on { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -4px 0 var(--accent-deep); }
+  .sess.on .no-sub, .sess.on .meta { color: color-mix(in srgb, var(--accent-ink) 85%, transparent); }
+  .sess.on::after { content: ""; position: absolute; top: 12px; right: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--plate) 60%, transparent); }
+  .sess:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .opt { background: var(--soft); border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .opt .label { font-family: var(--display); font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { background: var(--plate); border-radius: 999px; padding: 7px 15px; cursor: pointer; font-family: var(--display); font-size: 16px; box-shadow: inset 0 -3px 0 var(--line); }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips label:has(input:checked) { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -3px 0 var(--accent-deep); }
+  .chips label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  select { font-size: 15px; padding: 8px 12px; border-radius: 16px; border: 2px solid var(--line); background: var(--plate); min-height: 44px; }
+  .start-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  #startBtn { min-height: 64px; padding: 10px 34px; font-size: 22px; }
+  #summary { color: var(--sub); font-family: var(--display); font-size: 16px; }
+  .hint { color: var(--sub); font-size: 14px; line-height: 1.8; margin: 0; }
+  kbd { background: var(--plate); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font-size: 12px; font-family: inherit; }
+  @media (max-width: 520px) { .drop { flex-direction: column; text-align: center; } .hero { padding: 20px; } }
+
+  /* ---------- 슬라이드 화면 (교실 TV용: 화면 테마와 상관없이 늘 밝은 원고지) ---------- */
+  #show { position: fixed; inset: 0; display: none; background: #2a2244; overflow: hidden; }
+  #show.cursor-hidden { cursor: none; }
+  #stageWrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .stage { width: 1920px; height: 1080px; flex: none; transform-origin: center center;
+    --s-bg: #f4f1fb; --s-paper: #fffdf7; --s-ink: #3a2f57; --s-sub: #857aa3; --s-line: #e7e1f5; --s-soft: #f8f5ff;
+    --s-pink: #ff6b9d; --s-pink-deep: #e54f84; --s-gold: #ffb21e; --s-gold-deep: #e69400; --s-mint: #38c6a6; --s-mint-deep: #1f9c80; --s-choco: #b07a52;
+    --s-accent: var(--s-pink); --s-accent-deep: var(--s-pink-deep); }
+  .slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--s-ink); font-family: var(--body);
+    background-color: var(--s-bg);
+    background-image:
+      radial-gradient(520px 520px at 8% 12%, rgba(255,107,157,.16), transparent 70%),
+      radial-gradient(560px 560px at 92% 30%, rgba(124,184,255,.18), transparent 70%),
+      radial-gradient(520px 520px at 50% 105%, rgba(255,178,30,.16), transparent 70%),
+      radial-gradient(#ffc2d8 4.4px, transparent 5.2px), radial-gradient(#bfe8ff 4.4px, transparent 5.2px),
+      radial-gradient(#c9f3e1 4px, transparent 4.8px), radial-gradient(#ffe3a3 4px, transparent 4.8px);
+    background-size: auto, auto, auto, 220px 220px, 260px 260px, 180px 180px, 300px 300px;
+    background-position: 0 0, 0 0, 0 0, 0 0, 80px 120px, 140px 40px, 40px 180px; }
+  .slide.teacher { --s-accent: var(--s-mint); --s-accent-deep: var(--s-mint-deep); }
+  .card-s { position: absolute; inset: 56px 76px 60px; background: var(--s-paper); border-radius: 56px;
+    box-shadow: 0 24px 60px -24px rgba(98,72,170,.38), 0 4px 12px -4px rgba(98,72,170,.12); }
+  .dots { display: inline-flex; gap: 16px; }
+  .dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--s-gold); }
+  .dots i:nth-child(2) { background: var(--s-pink); } .dots i:nth-child(3) { background: var(--s-mint); }
+
+  .piece { position: absolute; inset: 0; padding: 64px 100px 124px; display: flex; flex-direction: column; }
+  .piece .top-s { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .tag { font-family: var(--display); font-size: 30px; padding: 6px 24px; border-radius: 999px; background: color-mix(in srgb, var(--s-accent) 16%, var(--s-paper)); color: var(--s-accent-deep); }
+  .tag.sub { background: var(--s-soft); color: var(--s-sub); }
+  .piece h3 { font-family: var(--display); font-size: 76px; line-height: 1.2; margin: 0 0 30px; word-break: keep-all; color: var(--s-ink); }
+  .piece h3 .dots { margin-left: 22px; vertical-align: middle; transform: translateY(-6px); }
+  .piece .cols { flex: 1; display: flex; gap: 64px; min-height: 0; }
+  .piece .text { flex: 1; min-width: 0; overflow: hidden; }
+  .piece .text p { margin: 0 0 .7em; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .piece .pics { flex: 0 0 42%; display: flex; flex-direction: column; gap: 22px; justify-content: center; min-height: 0; }
+  .piece .pics.only { flex: 1; align-items: center; }
+  .piece .pics figure { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .piece .pics img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; background: #fff; border-radius: 28px; border: 12px solid #fff;
+    box-shadow: 0 16px 36px -14px rgba(98,72,170,.4), 0 0 0 4px var(--s-line); }
+  .piece .pics figcaption { font-family: var(--display); font-size: 28px; color: var(--s-sub); margin-top: 16px; text-align: center; }
+  .byline { position: absolute; right: 96px; bottom: 46px; display: flex; align-items: center; gap: 20px; }
+  .byline .date { font-size: 28px; color: var(--s-sub); }
+  .byline .name { font-family: var(--display); font-size: 46px; color: var(--s-accent-deep); background: color-mix(in srgb, var(--s-accent) 12%, var(--s-paper));
+    border-radius: 999px; padding: 4px 30px 6px; box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--s-accent) 28%, var(--s-paper)); }
+  .pageno, .quizhint { position: absolute; left: 100px; bottom: 58px; font-family: var(--display); font-size: 28px; color: var(--s-sub); }
+  .quizhint { color: var(--s-gold-deep); }
+
+  .cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 0 150px; }
+  .cover.center { align-items: center; text-align: center; }
+  .cover .kicker { align-self: flex-start; font-family: var(--display); font-size: 34px; color: var(--s-accent-deep); background: color-mix(in srgb, var(--s-accent) 14%, var(--s-paper)); border-radius: 999px; padding: 8px 28px; }
+  .cover.center .kicker { align-self: center; }
+  .cover .big { font-family: var(--display); font-size: 140px; line-height: 1.1; word-break: keep-all; color: var(--s-ink); }
+  .cover .big.brandword { font-size: 210px; background: linear-gradient(90deg, var(--s-pink) 0%, var(--s-gold) 50%, var(--s-choco) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 10px; }
+  .cover .small { font-family: var(--display); font-size: 42px; color: var(--s-sub); line-height: 1.5; }
+  .cover .names { display: flex; flex-wrap: wrap; gap: 14px 16px; margin-top: 10px; max-width: 1580px; }
+  .cover .names span { font-family: var(--display); font-size: 34px; background: var(--s-soft); border-radius: 999px; padding: 6px 26px 8px; box-shadow: inset 0 -4px 0 var(--s-line); }
+  .cover > .dots { position: absolute; top: 76px; right: 110px; }
+  .cover.center > .dots { right: auto; left: 50%; transform: translateX(-50%); }
+
+  /* 툴바 */
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; color: #fff; transition: opacity .3s; font-size: 14px;
+    padding: 14px max(20px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(transparent, rgba(30,22,60,.7)); }
+  #bar.hide { opacity: 0; pointer-events: none; }
+  #bar button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font-family: var(--display); font-size: 15px; }
+  #bar button:hover { background: rgba(255,255,255,.3); }
+  #bar .grow { flex: 1; }
+  #counter { min-width: 90px; text-align: center; font-variant-numeric: tabular-nums; font-family: var(--display); }
+  #progress { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #ff6b9d, #ffb21e); border-radius: 0 6px 6px 0; transition: width .25s; }
+  #jump { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px; padding: 8px 12px; max-width: 300px; min-height: 0; font-size: 14px; }
+  #jump option { color: #3a2f57; background: #fff; }
+  @media (max-width: 640px) { #jump, #bPlay { display: none; } }
+
+  /* 퀴즈 빈칸 */
+  .quiz { display: inline-block; position: relative; cursor: pointer; padding: 0 .25em; margin: 0 .08em; border-radius: .3em; line-height: 1.25;
+    background: repeating-linear-gradient(-45deg, #ffe3a3, #ffe3a3 8px, #fff0c8 8px, #fff0c8 16px); box-shadow: inset 0 -.09em 0 var(--s-gold-deep); }
+  .quiz .ans { color: transparent; }
+  .quiz .qn { font-family: var(--display); font-size: .5em; color: var(--s-gold-deep); vertical-align: super; margin-left: .2em; }
+  .quiz:hover { background: repeating-linear-gradient(-45deg, #ffd77a, #ffd77a 8px, #ffe9ad 8px, #ffe9ad 16px); }
+  .quiz.open { background: #fff0c8; animation: pop .35s ease-out; }
+  .quiz.open .ans { color: #9a5b00; font-weight: 700; }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .qlabel { display: inline-block; background: var(--s-gold); color: #3b2600; font-family: var(--display); border-radius: .4em; padding: 0 .4em; font-size: .85em; margin-right: .2em; }
+
+  @media (prefers-reduced-motion: reduce) { .brand-ic svg, .quiz.open { animation: none; } }
+  #measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
+  /* ===== 댓글달기 사이트 안에서 쓸 때: 사이트와 같은 색·글꼴 ===== */
+  :root, :root[data-theme] {
+    --bg: #FFF6E9; --plate: #ffffff; --ink: #3A2E28; --sub: #6B5D55;
+    --accent: #E5486B; --accent-deep: #C9304F; --accent-ink: #ffffff;
+    --gold: #F5A524; --gold-deep: #C97A0A; --mint: #22A67A; --choco: #B5763A;
+    --line: #F1E3CF; --soft: #FFF0D4; --bad: #E5486B;
+    --shadow: 0 10px 28px -14px rgba(122,78,30,.30), 0 2px 6px -2px rgba(122,78,30,.10);
+    --spr1: #FFD9E2; --spr2: #FFE7B8; --spr3: #D5F2E6; --spr4: #FFE9CC;
+    --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color-scheme: light; }
+  .stage { --s-bg: #FFF6E9; --s-paper: #FFFDF8; --s-ink: #3A2E28; --s-sub: #8A7A6E; --s-line: #F1E3CF; --s-soft: #FFF0D4;
+    --s-pink: #E5486B; --s-pink-deep: #C9304F; --s-gold: #F5A524; --s-gold-deep: #C97A0A; --s-mint: #22A67A; --s-mint-deep: #17805D; --s-choco: #B5763A; }
+  .in-site .top { display: none; }</style>
+</head>
+<body>
+
+<section id="setup">
+  <div class="setup-inner">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-ic" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M10 14c0-5 4-8 9-8h26c5 0 9 3 9 8v22c0 5-4 8-9 8H30l-11 10v-10c-5 0-9-3-9-8z" fill="#ff6b9d"/>
+            <path d="M32 37s-11-6.5-11-13.5c0-3.5 2.7-6 5.8-6 2.3 0 4.2 1.3 5.2 3.2 1-1.9 2.9-3.2 5.2-3.2 3.1 0 5.8 2.5 5.8 6C43 30.5 32 37 32 37z" fill="#fff"/>
+            <circle cx="52" cy="50" r="5" fill="#ffb21e"/><circle cx="58" cy="40" r="3.4" fill="#38c6a6"/></svg>
+        </div>
+        <div class="brand-t"><span class="gt-word">우.마.시.</span><small>우리들의 마음을 나누는 시간</small></div>
+      </div>
+      <span class="class" id="classChip">슬라이드 쇼</span>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">글모음집 슬라이드 쇼</span>
+      <h1 id="bookTitle">한글 글모음집을 넣으면 친구들의 글이 한 장씩 펼쳐져요</h1>
+      <p class="lead" id="bookSub">새 글이 더해진 파일을 넣을 때마다 슬라이드가 새로 만들어져요.</p>
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="한글 파일 불러오기">
+        <svg class="drop-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="8" width="40" height="50" rx="8" fill="#fffdf7" stroke="#e7e1f5" stroke-width="3"/>
+          <path d="M18 22h24M18 30h24M18 38h16" stroke="#857aa3" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="12" fill="#ff6b9d"/><path d="M48 42v12M42 48h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+        <div class="drop-text">
+          <b>글모음집 한글 파일(.hwp)</b>을 여기에 끌어다 놓거나 <button id="pick" class="btn main sm" type="button">파일 고르기</button>
+          <div id="loaded" class="drop-sub">글은 이 컴퓨터의 브라우저 안에서만 읽고, 어디에도 올리지 않아요.</div>
+        </div>
+        <input type="file" id="file" accept=".hwp" hidden>
+      </div>
+      <details id="warnBox" class="warn" hidden><summary></summary><ul></ul></details>
+    </section>
+
+    <div id="main" class="setup-inner" style="width:100%">
+    <section class="card">
+      <div class="spread">
+        <h2>보여줄 시간 고르기</h2>
+        <div class="chips">
+          <button class="btn sm ghost" id="selAll" type="button">전체 선택</button>
+          <button class="btn sm ghost" id="selNone" type="button">모두 해제</button>
+        </div>
+      </div>
+      <div class="sessions" id="sessions"></div>
+    </section>
+
+    <section class="card">
+      <h2>보여주는 방법</h2>
+      <div class="options">
+        <div class="opt">
+          <div class="label">순서</div>
+          <div class="chips">
+            <label><input type="radio" name="order" value="session" id="orderSession" checked>시간 순서대로</label>
+            <label><input type="radio" name="order" value="student" id="orderStudent">학생별로 모아서</label>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="label">함께 보여줄 것</div>
+          <label class="check"><input type="checkbox" id="optTeacher" checked>선생님의 우.마.시.</label>
+          <label class="check"><input type="checkbox" id="optImages" checked>학생 그림·사진</label>
+          <label class="check"><input type="checkbox" id="optQuiz" checked>퀴즈 빈칸 (누르면 정답)</label>
+        </div>
+        <div class="opt">
+          <div class="label">자동 넘기기</div>
+          <select id="optAuto">
+            <option value="0" selected>끄기 (직접 넘기기)</option>
+            <option value="10">10초마다</option>
+            <option value="20">20초마다</option>
+            <option value="30">30초마다</option>
+            <option value="60">1분마다</option>
+          </select>
+        </div>
+      </div>
+      <div class="start-row">
+        <button id="startBtn" class="btn main" type="button">슬라이드 쇼 시작 ▶</button>
+        <span id="summary"></span>
+      </div>
+      <p class="hint">
+        <kbd>→</kbd> <kbd>Space</kbd> 다음 · <kbd>←</kbd> 이전 · <kbd>F</kbd> 전체 화면 · <kbd>Q</kbd> 이 장의 퀴즈 정답 모두 보기 · <kbd>Esc</kbd> 처음 화면으로<br>
+        화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전 장으로 넘어가요. 긴 글은 글자를 줄이고, 그래도 넘치면 여러 장으로 나눠요.
+      </p>
+    </section>
+    </div>
+  </div>
+</section>
+
+<section id="show">
+  <div id="stageWrap"><div class="stage" id="stage"></div></div>
+  <div id="bar">
+    <button id="bExit" title="처음 화면 (Esc)">✕ 나가기</button>
+    <button id="bPrev" title="이전 (←)">◀</button>
+    <span id="counter"></span>
+    <button id="bNext" title="다음 (→)">▶</button>
+    <select id="jump" title="바로 가기"></select>
+    <span class="grow"></span>
+    <button id="bPlay" title="자동 넘기기">⏵ 자동</button>
+    <button id="bFull" title="전체 화면 (F)">⛶ 전체 화면</button>
+  </div>
+  <div id="progress"></div>
+</section>
+
+<div id="measure"></div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+(() => {
+  let DATA = null;
+  try { DATA = JSON.parse(document.getElementById("data").textContent); } catch (e) { DATA = null; }
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // =====================================================================
+  //  HWP(5.0) 파일 읽기: OLE 복합 문서 -> 레코드 -> 차시·학생별 글
+  // =====================================================================
+  const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+  const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  const END = 0xFFFFFFFA;
+
+  function openCFB(buf) {
+    const b = new Uint8Array(buf);
+    const sig = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+    if (!sig.every((v, i) => b[i] === v)) throw new Error("한글(.hwp) 파일이 아니에요. 한글에서 'HWP 문서(*.hwp)' 형식으로 저장한 파일을 넣어 주세요. (.hwpx는 아직 안 돼요)");
+    const ss = 1 << u16(b, 30), mss = 1 << u16(b, 32), nFat = u32(b, 44), dirStart = u32(b, 48);
+    const cutoff = u32(b, 56), mfStart = u32(b, 60), nMf = u32(b, 64);
+    let difStart = u32(b, 68), nDif = u32(b, 72);
+    const sec = (id) => b.subarray((id + 1) * ss, (id + 2) * ss);
+    const fatSecs = [];
+    for (let i = 0; i < 109 && fatSecs.length < nFat; i++) { const v = u32(b, 76 + i * 4); if (v < END) fatSecs.push(v); }
+    while (nDif-- > 0 && difStart < END) {
+      const s = sec(difStart);
+      for (let i = 0; i < ss / 4 - 1 && fatSecs.length < nFat; i++) { const v = u32(s, i * 4); if (v < END) fatSecs.push(v); }
+      difStart = u32(s, ss - 4);
+    }
+    const per = ss / 4, fat = new Uint32Array(fatSecs.length * per);
+    fatSecs.forEach((id, k) => { const s = sec(id); for (let i = 0; i < per; i++) fat[k * per + i] = u32(s, i * 4); });
+    const chain = (start, tbl) => { const out = []; let c = start; while (c < END && out.length < tbl.length + 1) { out.push(c); c = tbl[c]; } return out; };
+    const readBig = (start, size) => {
+      const ids = chain(start, fat), out = new Uint8Array(ids.length * ss);
+      ids.forEach((id, i) => out.set(sec(id), i * ss));
+      return size == null ? out : out.subarray(0, size);
+    };
+    const dir = readBig(dirStart), ents = [];
+    for (let o = 0; o + 128 <= dir.length; o += 128) {
+      const nl = u16(dir, o + 64); let name = "";
+      for (let i = 0; i < nl - 2; i += 2) name += String.fromCharCode(u16(dir, o + i));
+      ents.push({ name, type: dir[o + 66], left: u32(dir, o + 68), right: u32(dir, o + 72), child: u32(dir, o + 76), start: u32(dir, o + 116), size: u32(dir, o + 120) });
+    }
+    const root = ents[0], mini = readBig(root.start, root.size);
+    let minifat = new Uint32Array(0);
+    if (nMf) { const raw = readBig(mfStart); minifat = new Uint32Array(raw.length / 4); for (let i = 0; i < minifat.length; i++) minifat[i] = u32(raw, i * 4); }
+    const paths = new Map();
+    const visit = (id, prefix, depth) => {
+      if (id >= ents.length || depth > 200) return;
+      const e = ents[id];
+      visit(e.left, prefix, depth + 1); visit(e.right, prefix, depth + 1);
+      const p = prefix ? prefix + "/" + e.name : e.name;
+      if (e.type === 2) paths.set(p, e); else if (e.type === 1) visit(e.child, p, depth + 1);
+    };
+    visit(root.child, "", 0);
+    return {
+      list: () => [...paths.keys()],
+      read(path) {
+        const e = paths.get(path);
+        if (!e) return null;
+        if (e.size >= cutoff) return readBig(e.start, e.size);
+        const ids = chain(e.start, minifat), out = new Uint8Array(ids.length * mss);
+        ids.forEach((id, i) => out.set(mini.subarray(id * mss, (id + 1) * mss), i * mss));
+        return out.subarray(0, e.size);
+      },
+    };
+  }
+
+  async function inflateStrict(u8) {
+    const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  // HWP 압축 스트림 끝에는 몇 바이트 찌꺼기가 붙어 있어 브라우저가 오류를 냄 -> 끝을 조금씩 잘라 가며 다시 시도
+  async function inflateRaw(u8) {
+    let lastErr;
+    for (const k of [0, 8, 4, 1, 2, 3, 5, 6, 7, ...Array.from({ length: 56 }, (_, i) => i + 9)]) {
+      if (k >= u8.length) break;
+      try { return await inflateStrict(k ? u8.subarray(0, u8.length - k) : u8); } catch (e) { lastErr = e; }
+    }
+    throw lastErr;
+  }
+
+  function* records(d) {
+    let i = 0;
+    while (i + 4 <= d.length) {
+      const h = u32(d, i); i += 4;
+      const tag = h & 0x3FF, level = (h >>> 10) & 0x3FF; let size = (h >>> 20) & 0xFFF;
+      if (size === 0xFFF) { size = u32(d, i); i += 4; }
+      yield [tag, level, d.subarray(i, i + size)];
+      i += size;
+    }
+  }
+  function paraText(b) {
+    let out = "", i = 0;
+    while (i + 2 <= b.length) {
+      const c = u16(b, i);
+      if (c < 32) {
+        if ([0, 10, 13, 24, 25, 26, 27, 28, 29, 30, 31].includes(c)) { if (c === 10) out += "\n"; i += 2; }
+        else { if (c === 9) out += " "; i += 16; }
+      } else { out += String.fromCharCode(c); i += 2; }
+    }
+    return out;
+  }
+  const clean = (t) => t.replace(/ /g, " ").replace(/[ \t]+/g, " ").trim();
+
+  const SESSION_RE = /^\s*(.+?)\s*번\s*째\s*시간\s*$/;
+  const SIGN_RE = /^\s*[(（]\s*(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?\s*(\d)\s*학년\s*(.+?)\s*[)）]\s*$/;
+  const TEACHER_RE = /^\s*선생님의\s*우/;
+  const QUESTION_RE = /^\s*[(（]\s*문제\s*[)）]\s*\d/;
+  const KOR_NUM = { 첫: 1, 한: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 스무: 20, 스물: 20 };
+  function sessionNumber(label) {
+    let s = label.replace(/\s/g, ""), total = 0;
+    for (const t of ["스물", "스무", "열"]) if (s.startsWith(t)) { total += KOR_NUM[t]; s = s.slice(t.length); break; }
+    if (s) total += KOR_NUM[s] || 0;
+    return total || null;
+  }
+  const MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", bmp: "image/bmp", gif: "image/gif" };
+
+  async function parseHwp(buf) {
+    const ole = openCFB(buf);
+    const hdr = ole.read("FileHeader");
+    if (!hdr) throw new Error("한글 파일 정보를 찾을 수 없어요.");
+    const flags = u32(hdr, 36);
+    if (flags & 2) throw new Error("암호가 걸린 한글 파일이에요. 암호를 풀고 다시 저장해 주세요.");
+    if (flags & 4) throw new Error("배포용 문서는 읽을 수 없어요. 일반 문서로 저장해 주세요.");
+    const compressed = !!(flags & 1);
+    const stream = async (name) => { const d = ole.read(name); return d && compressed ? inflateRaw(d) : d; };
+
+    // 그림 목록 (BinItem ID -> BinData 이름)
+    const binItems = {}; let idx = 0;
+    for (const [tag, , body] of records(await stream("DocInfo"))) {
+      if (tag !== 18) continue;
+      idx++;
+      const kind = u16(body, 0) & 0xF;
+      if (kind === 1 || kind === 2) {
+        const bid = u16(body, 2), n = u16(body, 4);
+        let ext = ""; for (let i = 0; i < n; i++) ext += String.fromCharCode(u16(body, 6 + i * 2));
+        binItems[idx] = `BIN${bid.toString(16).toUpperCase().padStart(4, "0")}.${ext}`;
+      }
+    }
+
+    const sessions = [], warnings = [], bookTitles = [];
+    let curS = null, cur = null, lastDone = null, inTable = false, teacherMode = false, gsoLevel = null;
+    const newPiece = () => ({ title: "", body: [], date: "", grade: "", name: "", images: [], captions: [], teacher: false });
+    const closePiece = () => {
+      if (cur && (cur.title || cur.body.length || cur.images.length)) {
+        if (cur.teacher) { cur.name = "선생님"; curS.pieces.push(cur); }
+        else warnings.push(`${curS.label}: 서명 줄이 없는 글 '${cur.title.slice(0, 20)}' (건너뜀)`);
+      }
+      cur = null; lastDone = null; teacherMode = false;
+    };
+
+    const sections = ole.list().filter((p) => /^BodyText\/Section\d+$/.test(p)).sort((a, b) => +a.slice(16) - +b.slice(16));
+    for (const secName of sections) {
+      for (const [tag, level, body] of records(await stream(secName))) {
+        if (tag === 66 && level === 0) { inTable = false; gsoLevel = null; continue; }
+        if (tag === 71) {
+          const ctrl = String.fromCharCode(body[3], body[2], body[1], body[0]);
+          if (level === 1) { inTable = ctrl === "tbl "; gsoLevel = null; }
+          else if (inTable && ctrl === "gso " && gsoLevel === null) gsoLevel = level;
+          continue;
+        }
+        if (gsoLevel !== null && level <= gsoLevel && (tag === 66 || tag === 71)) gsoLevel = null;
+        if (tag === 85 && inTable) {
+          const bin = body.length >= 73 ? binItems[u16(body, 71)] : null;
+          if (!bin) continue;
+          if (!cur && lastDone) lastDone.images.push(bin);
+          else { if (!cur) cur = newPiece(); cur.images.push(bin); }
+          continue;
+        }
+        if (tag !== 67) continue;
+        const text = clean(paraText(body));
+
+        if (!inTable) {
+          if (text.includes("글모음집")) bookTitles.push(text);
+          const m = text.match(SESSION_RE);
+          if (level === 1 && m) {
+            if (curS) closePiece();
+            curS = { no: sessionNumber(m[1]) || sessions.length + 1, label: text, pieces: [] };
+            sessions.push(curS);
+          }
+          continue;
+        }
+        if (!curS || !text) continue;
+        if (gsoLevel !== null && level > gsoLevel) { const t = cur || lastDone; if (t) t.captions.push(text); continue; }
+        if (TEACHER_RE.test(text)) { closePiece(); teacherMode = true; cur = newPiece(); cur.teacher = true; continue; }
+        if (teacherMode) { if (!cur.title) cur.title = text.replace(/^["'“”‘’]+|["'“”‘’]+$/g, ""); else cur.body.push(text); continue; }
+
+        const m = text.match(SIGN_RE);
+        if (m) {
+          if (!cur) { warnings.push(`${curS.label}: 본문 없는 서명 ${text}`); continue; }
+          cur.date = `${m[1]}.${+m[2]}.${+m[3]}.`; cur.grade = m[4];
+          cur.name = m[5].replace(/\((.*?)\)\d*/g, "$1").replace(/\s/g, "");
+          curS.pieces.push(cur); lastDone = cur; cur = null;
+          continue;
+        }
+        if (text.startsWith("(20")) warnings.push(`${curS.label}: 서명 형식이 다른 줄 '${text}'`);
+        if (!cur) {
+          if (/^[\p{P}\p{S}\s]+$/u.test(text)) continue;   // ')' 같은 떠도는 기호 줄
+          if (lastDone && QUESTION_RE.test(text)) { lastDone.body.push(text); continue; }
+          cur = newPiece(); lastDone = null;
+        }
+        if (!cur.title) {
+          // 제목 줄 안에서 줄을 바꿔 본문을 이어 쓴 경우: 첫 줄만 제목
+          const [first, ...rest] = text.split("\n");
+          cur.title = first.trim();
+          if (rest.join("\n").trim()) cur.body.push(rest.join("\n").trim());
+        } else cur.body.push(text);
+      }
+    }
+    if (curS) closePiece();
+
+    // 여러 글에 반복된 그림(로고 등)은 장식으로 보고 뺌
+    const uses = {};
+    sessions.forEach((s) => s.pieces.forEach((p) => new Set(p.images).forEach((b) => { uses[b] = (uses[b] || 0) + 1; })));
+    sessions.forEach((s) => s.pieces.forEach((p) => { p.images = p.images.filter((b) => uses[b] < 3); }));
+
+    const images = {};
+    for (const b of Object.keys(uses).filter((b) => uses[b] < 3)) {
+      const raw = ole.read("BinData/" + b);
+      const mime = MIME[b.split(".").pop().toLowerCase()];
+      if (!raw || !mime) continue;
+      let data; try { data = await inflateRaw(raw); } catch (e) { data = raw; }
+      images[b] = URL.createObjectURL(new Blob([data], { type: mime }));
+    }
+    let book = "";
+    if (bookTitles.length) {
+      const cnt = {}; bookTitles.forEach((t) => { cnt[t] = (cnt[t] || 0) + 1; });
+      book = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0].replace(/학년도(?=\S)/, "학년도 ");
+    }
+    if (!sessions.length) throw new Error("'첫 번째 시간' 같은 차시 제목을 찾지 못했어요. 글모음집 형식이 맞는지 확인해 주세요.");
+    return { book_title: book, sessions, images, warnings };
+  }
+
+  window.__umasi = { openCFB, inflateRaw, parseHwp };   // 문제 확인용
+
+  // ---------- 지난번 파일 기억 (브라우저 저장소) ----------
+  const DB = {
+    open: () => new Promise((res, rej) => { const r = indexedDB.open("umasi-slides", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
+    async put(v) { const db = await this.open(); return new Promise((res) => { const t = db.transaction("files", "readwrite"); t.objectStore("files").put(v, "last"); t.oncomplete = res; t.onerror = res; }); },
+    async get() { const db = await this.open(); return new Promise((res) => { const q = db.transaction("files").objectStore("files").get("last"); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); },
+  };
+
+  // ---------- 설정 화면 ----------
+  // 숫자 -> '첫 번째 시간', '열한 번째 시간'
+  function timeName(n) {
+    const ones = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉"];
+    const tens = ["", "열", "스물", "서른", "마흔"];
+    if (n === 1) return "첫 번째 시간";
+    if (n === 20) return "스무 번째 시간";
+    const t = Math.floor(n / 10), o = n % 10;
+    return `${(tens[t] || "") + ones[o]} 번째 시간`;
+  }
+  const shortTime = (n) => timeName(n).replace(" 시간", "");   // '첫 번째'
+
+  const sessBox = $("sessions");
+  function toNum(d) { const m = d.match(/(\d+)\.(\d+)\.(\d+)/); return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : 0; }
+  function shortDate(d) { const m = d.match(/\d+\.(\d+)\.(\d+)/); return m ? `${m[1]}.${m[2]}.` : d; }
+
+  function renderSetup() {
+    $("main").hidden = !DATA;
+    if (!DATA) return;
+    $("bookTitle").textContent = DATA.book_title || "글모음집 슬라이드 쇼";
+    const studentNames = new Set();
+    DATA.sessions.forEach((s) => s.pieces.forEach((p) => { if (!p.teacher) studentNames.add(p.name); }));
+    const total = DATA.sessions.reduce((a, s) => a + s.pieces.filter((p) => !p.teacher).length, 0);
+    $("bookSub").textContent = `${DATA.sessions.length}번의 시간 · 학생 ${studentNames.size}명 · 글 ${total}편`;
+
+    sessBox.innerHTML = "";
+    DATA.sessions.forEach((s, i) => {
+      const kids = s.pieces.filter((p) => !p.teacher);
+      const dates = kids.map((p) => p.date).filter(Boolean).sort((a, b) => toNum(a) - toNum(b));
+      const range = dates.length ? (dates[0] === dates.at(-1) ? dates[0] : `${shortDate(dates[0])} ~ ${shortDate(dates.at(-1))}`) : "";
+      const hasT = s.pieces.some((p) => p.teacher);
+      const el = document.createElement("label");
+      el.className = "sess";
+      el.innerHTML = `<input type="checkbox" value="${i}">
+        <div class="no">${shortTime(s.no)}</div><div class="no-sub">시간</div>
+        <div class="meta">글 ${kids.length}편${hasT ? " · 선생님 글" : ""}<br>${esc(range)}</div>`;
+      const cb = el.querySelector("input");
+      cb.addEventListener("change", () => { el.classList.toggle("on", cb.checked); updateSummary(); });
+      sessBox.appendChild(el);
+    });
+    // 처음에는 가장 최근 시간만 선택
+    const last = sessChecks().at(-1);
+    if (last) { last.checked = true; last.closest(".sess").classList.add("on"); }
+    updateSummary();
+  }
+
+  const sessChecks = () => [...sessBox.querySelectorAll("input")];
+  function setAll(v) { sessChecks().forEach((c) => { c.checked = v; c.closest(".sess").classList.toggle("on", v); }); updateSummary(); }
+  $("selAll").onclick = () => setAll(true);
+  $("selNone").onclick = () => setAll(false);
+
+  function getConfig() {
+    return {
+      sessions: sessChecks().filter((c) => c.checked).map((c) => DATA.sessions[+c.value]),
+      order: document.querySelector('input[name="order"]:checked').value,
+      teacher: $("optTeacher").checked,
+      images: $("optImages").checked,
+      quiz: $("optQuiz").checked,
+      auto: +$("optAuto").value,
+    };
+  }
+  function updateSummary() {
+    const c = getConfig();
+    const n = c.sessions.reduce((a, s) => a + s.pieces.filter((p) => c.teacher || !p.teacher).length, 0);
+    $("summary").textContent = c.sessions.length ? `${c.sessions.length}번의 시간 · 글 ${n}편` : "보여줄 시간을 하나 이상 골라 주세요";
+    $("startBtn").disabled = !c.sessions.length;
+  }
+  document.querySelectorAll('input[name="order"], #optTeacher, #optImages').forEach((el) => el.addEventListener("change", updateSummary));
+
+  // ---------- 슬라이드 만들기 ----------
+  const MAX_FONT = 50, MIN_FONT = 34, PAGE_FONT = 38;
+
+  // 퀴즈 표시: '(고양이)2' -> 빈칸 2번 (정답: 고양이). '(오전)07~08시' 같은 시간 표시는 제외
+  const QUIZ_RE = /\(([^()]{0,20}?[가-힣A-Za-z0-9][^()]{0,20}?)\)(?!0)(\d{1,2})(?![\d~시])/g;
+  const hasQuiz = (t) => { QUIZ_RE.lastIndex = 0; return QUIZ_RE.test(t); };
+  function fmt(text, quiz) {
+    const s = esc(text);
+    if (!quiz) return s;
+    return s.replace(QUIZ_RE, (m, word, n) => word.trim() === "문제"
+      ? `<span class="qlabel">문제 ${n}</span>`
+      : `<span class="quiz" data-n="${n}" title="눌러서 정답 보기"><span class="ans">${word}</span><span class="qn">${n}</span></span>`);
+  }
+  const plain = (t) => t.replace(QUIZ_RE, (m, w, n) => (w.trim() === "문제" ? `문제 ${n}` : `□${n}`));
+
+  const DOTS = `<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>`;   // 글똥누기의 노랑·분홍·민트 세 점
+
+  function pieceHTML(p, sess, paras, opts) {
+    const imgs = opts.images ? p.images.filter((k) => DATA.images[k]) : [];
+    const pics = imgs.length
+      ? `<div class="pics${paras.length ? "" : " only"}">${imgs.map((k, j) => `<figure><img src="${DATA.images[k]}" alt="">${p.captions[j] ? `<figcaption>${fmt(p.captions[j], opts.quiz)}</figcaption>` : ""}</figure>`).join("")}</div>`
+      : "";
+    const tag = p.teacher ? "선생님의 우.마.시." : timeName(sess.no);
+    const quizHere = opts.quiz && [p.title, ...paras].some(hasQuiz);
+    const foot = [opts.page, quizHere ? "<b>빈칸</b>을 누르면 정답이 보여요" : ""].filter(Boolean).join(" · ");
+    return `<div class="slide${p.teacher ? " teacher" : ""}" data-key="${opts.key || ""}"><div class="card-s"><div class="piece">
+      <div class="top-s"><span class="tag">${tag}</span>${p.teacher ? `<span class="tag sub">${timeName(sess.no)}</span>` : ""}</div>
+      <h3>${fmt(p.title, opts.quiz)}${DOTS}</h3>
+      <div class="cols">${paras.length ? `<div class="text" style="font-size:${opts.font}px">${paras.map((t) => `<p>${fmt(t, opts.quiz)}</p>`).join("")}</div>` : ""}${pics}</div>
+      ${foot ? `<div class="${quizHere ? "quizhint" : "pageno"}">${foot}</div>` : ""}
+      <div class="byline">${p.date ? `<span class="date">${esc(p.date)}</span>` : ""}<span class="name">${esc(p.name)}</span></div>
+    </div></div></div>`;
+  }
+
+  const measure = $("measure");
+  function fits(html) {
+    measure.innerHTML = html;
+    const t = measure.querySelector(".text");
+    return !t || t.scrollHeight <= t.clientHeight + 2;
+  }
+
+  // 문단을 문장 단위 조각으로 쪼갬: [{para, text}]
+  function toUnits(paras) {
+    const units = [];
+    paras.forEach((t, i) => {
+      const sents = t.length <= 80 ? [t] : (t.match(/[^.!?。…~]+[.!?。…~]*["'”’)\]]*\s*/g) || [t]);
+      sents.forEach((s) => { if (s.trim()) units.push({ para: i, text: s }); });
+    });
+    return units;
+  }
+  // 조각들을 다시 문단으로 묶음
+  function toParas(units) {
+    const out = [];
+    let last = -1;
+    units.forEach((u) => {
+      if (u.para === last) out[out.length - 1] += u.text;
+      else { out.push(u.text); last = u.para; }
+    });
+    return out.map((t) => t.trim());
+  }
+
+  function buildPiece(p, sess, opts) {
+    const paras = p.body;
+    for (let f = MAX_FONT; f >= MIN_FONT; f -= 2) {
+      const html = pieceHTML(p, sess, paras, { ...opts, font: f });
+      if (fits(html)) return [html];
+    }
+    // 여러 장으로 나누기 (문장 단위로 한 장씩 채움, 그림은 첫 장에만)
+    const units = toUnits(paras), pages = [];
+    let cur = [];
+    units.forEach((u) => {
+      const test = [...cur, u];
+      const o = { ...opts, font: PAGE_FONT, page: "0 / 0", images: opts.images && pages.length === 0 };
+      if (cur.length && !fits(pieceHTML(p, sess, toParas(test), o))) { pages.push(cur); cur = [u]; }
+      else cur = test;
+    });
+    if (cur.length) pages.push(cur);
+    return pages.map((pg, i) => pieceHTML(p, sess, toParas(pg), { ...opts, font: PAGE_FONT, page: `${i + 1} / ${pages.length}`, images: opts.images && i === 0 }));
+  }
+
+  function cover(kicker, big, small, extra = "", center = false, brand = false, teacher = false) {
+    return `<div class="slide${teacher ? " teacher" : ""}"><div class="card-s"><div class="cover${center ? " center" : ""}">${DOTS}`
+      + `${kicker ? `<div class="kicker">${kicker}</div>` : ""}<div class="big${brand ? " brandword" : ""}">${big}</div>`
+      + `${small ? `<div class="small">${small}</div>` : ""}${extra}</div></div></div>`;
+  }
+
+  function buildSlides(cfg) {
+    const slides = [];  // {html, label}
+    const opts = { images: cfg.images, quiz: cfg.quiz };
+    const sessLabel = cfg.sessions.length === DATA.sessions.length ? "모든 시간의 글"
+      : cfg.sessions.length === 1 ? timeName(cfg.sessions[0].no) : cfg.sessions.map((s) => shortTime(s.no)).join(", ") + " 시간";
+    slides.push({ html: cover("우리들의 마음을 나누는 시간", "우.마.시.", esc(DATA.book_title || "") + "<br>" + esc(sessLabel), "", false, true), label: "표지" });
+
+    const push = (p, s) => {
+      const key = `${s.no}-${s.pieces.indexOf(p)}`;   // 같은 글의 여러 장이 정답 공개 상태를 함께 씀
+      buildPiece(p, s, { ...opts, key }).forEach((h, i) => slides.push({ html: h, label: i ? null : `${shortTime(s.no)} · ${p.name} · ${cfg.quiz ? plain(p.title) : p.title}` }));
+    };
+
+    if (cfg.order === "session") {
+      cfg.sessions.forEach((s) => {
+        const ps = s.pieces.filter((p) => cfg.teacher || !p.teacher);
+        if (!ps.length) return;
+        const kids = [...new Set(ps.filter((p) => !p.teacher).map((p) => p.name))];
+        slides.push({ html: cover("우.마.시.", timeName(s.no), `친구들의 글 ${kids.length}편`, `<div class="names">${kids.map((n) => `<span>${esc(n)}</span>`).join("")}</div>`), label: `── ${timeName(s.no)} ──` });
+        ps.forEach((p) => push(p, s));
+      });
+    } else {
+      const byName = new Map();
+      cfg.sessions.forEach((s) => s.pieces.forEach((p) => {
+        if (p.teacher) return;
+        if (!byName.has(p.name)) byName.set(p.name, []);
+        byName.get(p.name).push([p, s]);
+      }));
+      const names = [...byName.keys()].sort((a, b) => a.localeCompare(b, "ko"));
+      names.forEach((n) => {
+        const list = byName.get(n);
+        slides.push({ html: cover("우.마.시.", `${esc(n)}의 글`, `${list.length}편`, "", true), label: `── ${n} ──` });
+        list.forEach(([p, s]) => push(p, s));
+      });
+      if (cfg.teacher) {
+        const tlist = [];
+        cfg.sessions.forEach((s) => s.pieces.forEach((p) => { if (p.teacher) tlist.push([p, s]); }));
+        if (tlist.length) {
+          slides.push({ html: cover("우.마.시.", "선생님의 우.마.시.", `${tlist.length}편`, "", true, false, true), label: "── 선생님 ──" });
+          tlist.forEach(([p, s]) => push(p, s));
+        }
+      }
+    }
+    slides.push({ html: cover("오늘도 멋진 글 고마워요", "다음 우.마.시.도 기대해요!", "", "", true), label: "끝" });
+    measure.innerHTML = "";
+    return slides;
+  }
+
+  // ---------- 보여주기 ----------
+  let slides = [], idx = 0, autoSec = 0, timer = null;
+  const stage = $("stage"), show = $("show"), bar = $("bar");
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+  }
+  // ---------- 퀴즈 정답 공개 ----------
+  const revealed = new Set();   // "글key#번호"
+  const slideKey = () => stage.querySelector(".slide")?.dataset.key || "";
+  function applyReveal() {
+    const k = slideKey();
+    stage.querySelectorAll(".quiz").forEach((q) => q.classList.toggle("open", revealed.has(`${k}#${q.dataset.n}`)));
+  }
+  function toggleQuiz(n) {
+    const id = `${slideKey()}#${n}`;
+    revealed.has(id) ? revealed.delete(id) : revealed.add(id);
+    applyReveal();
+  }
+  function toggleAllQuiz() {
+    const qs = [...stage.querySelectorAll(".quiz")];
+    if (!qs.length) return false;
+    const open = qs.some((q) => !q.classList.contains("open"));
+    const k = slideKey();
+    qs.forEach((q) => (open ? revealed.add(`${k}#${q.dataset.n}`) : revealed.delete(`${k}#${q.dataset.n}`)));
+    applyReveal();
+    return true;
+  }
+
+  function render() {
+    stage.innerHTML = slides[idx].html;
+    applyReveal();
+    $("counter").textContent = `${idx + 1} / ${slides.length}`;
+    $("progress").style.width = `${((idx + 1) / slides.length) * 100}%`;
+    let j = idx; while (j > 0 && !slides[j].label) j--;
+    $("jump").value = String(j);
+    restartTimer();
+  }
+  function go(n) { idx = Math.max(0, Math.min(slides.length - 1, n)); render(); }
+  function restartTimer() {
+    clearTimeout(timer);
+    if (autoSec && idx < slides.length - 1) timer = setTimeout(() => go(idx + 1), autoSec * 1000);
+  }
+  function setAuto(sec) { autoSec = sec; $("bPlay").textContent = sec ? `⏸ 자동 ${sec}초` : "⏵ 자동"; restartTimer(); }
+
+  $("startBtn").onclick = () => {
+    const cfg = getConfig();
+    $("startBtn").disabled = true; $("startBtn").textContent = "만드는 중…";
+    setTimeout(async () => {
+      // 글꼴(주아·고운돋움)이 다 받아진 뒤에 글 길이를 재야 넘침 계산이 맞음
+      try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+      slides = buildSlides(cfg);
+      revealed.clear();
+      const jump = $("jump");
+      jump.innerHTML = slides.map((s, i) => s.label ? `<option value="${i}">${esc(s.label)}</option>` : "").join("");
+      $("setup").style.display = "none"; show.style.display = "block";
+      fit(); setAuto(cfg.auto); go(0); poke();
+      $("startBtn").disabled = false; $("startBtn").textContent = "슬라이드 쇼 시작 ▶";
+    }, 30);
+  };
+  function exitShow() {
+    clearTimeout(timer);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    show.style.display = "none"; $("setup").style.display = "block";
+  }
+  function toggleFull() {
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    if (p && p.catch) p.catch(() => {});   // 전체 화면이 막힌 환경에서는 그냥 넘어감
+  }
+
+  $("bPrev").onclick = (e) => { e.stopPropagation(); go(idx - 1); };
+  $("bNext").onclick = (e) => { e.stopPropagation(); go(idx + 1); };
+  $("bExit").onclick = (e) => { e.stopPropagation(); exitShow(); };
+  $("bFull").onclick = (e) => { e.stopPropagation(); toggleFull(); };
+  $("bPlay").onclick = (e) => { e.stopPropagation(); setAuto(autoSec ? 0 : (+$("optAuto").value || 20)); };
+  $("jump").onchange = (e) => go(+e.target.value);
+  bar.addEventListener("click", (e) => e.stopPropagation());
+  $("stageWrap").addEventListener("click", (e) => {
+    const q = e.target.closest(".quiz");
+    if (q) { toggleQuiz(q.dataset.n); restartTimer(); return; }
+    e.clientX > window.innerWidth / 3 ? go(idx + 1) : go(idx - 1); });
+
+  window.addEventListener("resize", fit);
+  document.addEventListener("keydown", (e) => {
+    if (show.style.display !== "block" || e.target.tagName === "SELECT") return;
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key === "f" || e.key === "F") toggleFull();
+    else if (e.key === "q" || e.key === "Q") { if (toggleAllQuiz()) restartTimer(); }
+    else if (e.key === "Escape" && !document.fullscreenElement) exitShow();
+  });
+
+  // 마우스를 가만히 두면 툴바·커서 숨기기
+  let hideT = null;
+  function poke() {
+    bar.classList.remove("hide"); show.classList.remove("cursor-hidden");
+    clearTimeout(hideT);
+    hideT = setTimeout(() => { bar.classList.add("hide"); show.classList.add("cursor-hidden"); }, 2500);
+  }
+  show.addEventListener("mousemove", poke);
+
+  // ---------- HWP 파일 불러오기 ----------
+  const loaded = $("loaded"), drop = $("drop");
+  const fmtDate = (t) => new Date(t).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  function showWarnings(list) {
+    const box = $("warnBox");
+    box.hidden = !list.length;
+    if (!list.length) return;
+    box.querySelector("summary").textContent = `확인해 볼 곳 ${list.length}군데 (서명 줄이 없는 글 등)`;
+    box.querySelector("ul").innerHTML = list.map((w) => `<li>${esc(w)}</li>`).join("");
+  }
+  async function loadHwp(buf, name, time, save) {
+    loaded.innerHTML = `<span class="busy">‘${esc(name)}’ 읽는 중…</span>`;
+    drop.classList.add("busy");
+    try {
+      if (DATA && DATA.images) Object.values(DATA.images).forEach((u) => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); });
+      DATA = await parseHwp(buf);
+      const n = DATA.sessions.reduce((a, s) => a + s.pieces.length, 0);
+      loaded.innerHTML = `✔ <b>${esc(name)}</b> · ${DATA.sessions.length}번의 시간, 글 ${n}편 <span class="muted">(${fmtDate(time)} 불러옴)</span>`;
+      showWarnings(DATA.warnings || []);
+      renderSetup();
+      if (save) DB.put({ name, time, bytes: buf }).catch(() => {});
+    } catch (e) {
+      loaded.innerHTML = `<span class="err">⚠ ${esc(e.message || e)}</span>`;
+    } finally { drop.classList.remove("busy"); }
+  }
+  async function takeFile(f) {
+    if (!f) return;
+    if (!/\.hwp$/i.test(f.name)) { loaded.innerHTML = `<span class="err">⚠ .hwp 파일만 넣을 수 있어요. (지금 넣은 파일: ${esc(f.name)})</span>`; return; }
+    loadHwp(await f.arrayBuffer(), f.name, Date.now(), true);
+  }
+  $("pick").onclick = (e) => { e.stopPropagation(); $("file").click(); };
+  drop.onclick = () => $("file").click();
+  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+  $("file").onchange = (e) => { takeFile(e.target.files[0]); e.target.value = ""; };
+  ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { if ($("setup").style.display === "none") return; e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "dragend"].forEach((t) => document.addEventListener(t, (e) => { if (!e.relatedTarget) drop.classList.remove("over"); }));
+  document.addEventListener("drop", (e) => {
+    if ($("setup").style.display === "none") return;
+    e.preventDefault(); drop.classList.remove("over");
+    takeFile(e.dataTransfer.files[0]);
+  });
+
+  // 시작: 파일에 넣어 둔 데이터가 있으면 그것을, 없으면 지난번에 불러온 HWP를 다시 읽음
+  if (DATA) { renderSetup(); loaded.innerHTML = "이 파일에 글이 들어 있어요. 새 한글 파일을 넣으면 바뀌어요."; }
+  else {
+    renderSetup();
+    DB.get().then((last) => {
+      if (last && last.bytes) loadHwp(last.bytes, last.name, last.time, false);
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
