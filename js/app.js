@@ -337,10 +337,23 @@ function renderSync() {
 }
 
 function renderView() {
+  // 선생님 탭: 선생님 모드인 기기에서만 보이고, 풀리면 바로 '마음 나누기'로 돌아감
+  if (!S.teacher) S.tab = 'main';
+  const slides = S.tab === 'slides';
+  $('teacherTabs').hidden = !S.teacher;
+  document.querySelectorAll('#teacherTabs .t-tab').forEach((b) => {
+    const on = b.dataset.tab === (S.tab || 'main');
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('slidesView').hidden = !slides;
+  document.querySelector('main.main').hidden = slides;
+  document.querySelector('.footer').hidden = slides;
+  if (slides && !$('slidesFrame').getAttribute('src')) $('slidesFrame').setAttribute('src', 'slides.html');
   const inDash = !!(S.name || S.teacherView);
   $('loginView').hidden = inDash;
   $('dashView').hidden = !inDash;
-  $('teacherBanner').hidden = !S.teacherView;
+  $('teacherBanner').hidden = !S.teacherView || slides;
   const chip = $('userChip');
   chip.hidden = !S.name || S.teacherView;
   if (S.name) {
@@ -1377,6 +1390,14 @@ document.addEventListener('click', (e) => {
     case 'add-session': addSession(); break;
     case 'delete-session': deleteSession(el.dataset.id); break;
     case 'exit-teacher-view': exitTeacherView(); break;
+    case 'tab': {
+      if (!isTeacher()) break;
+      S.tab = el.dataset.tab === 'slides' ? 'slides' : 'main';
+      closeAllModals();
+      renderAll();
+      window.scrollTo({ top: 0 });
+      break;
+    }
     case 'sample-roster': $('rosterInput').value = SAMPLE_ROSTER.join(', '); $('rosterInput').dataset.dirty = '1'; break;
     case 'save-roster': saveRoster(); break;
     case 'toggle-pw': { const a = $('studentPw'), b2 = $('studentPw2'); const t = a.type === 'password' ? 'text' : 'password'; a.type = t; b2.type = t; break; }
